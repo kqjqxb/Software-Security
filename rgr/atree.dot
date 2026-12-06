@@ -1,0 +1,25 @@
+digraph AttackTree {
+  rankdir=TB; fontname="Times New Roman"; nodesep=0.35; ranksep=0.55;
+  node [fontname="Times New Roman", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f4f4f4"];
+  edge [fontname="Times New Roman", fontsize=9];
+
+  goal [label="МЕТА: прочитати й змінити дані пільг\nусіх працівників", fillcolor="#f6d7d7"];
+  or [label="АБО", shape=ellipse, fillcolor="#eef3f8", width=0.5];
+
+  a1 [label="Прямий доступ до /benefits\nзвичайним користувачем (V2)", fillcolor="#fde9c8"];
+  a2 [label="Викрадення сесії\nадміністратора"];
+  a3 [label="Крос-сайтова підробка\nзапиту через адміна (V5)", fillcolor="#fde9c8"];
+
+  and2 [label="І", shape=ellipse, fillcolor="#eef3f8", width=0.5];
+  b1 [label="Фіксація/перехоплення\nсесії (V3)", fillcolor="#fde9c8"];
+  b2 [label="Нав'язати cookie жертві\n(відсутній SameSite/regenerate)"];
+
+  and3 [label="І", shape=ellipse, fillcolor="#eef3f8", width=0.5];
+  c1 [label="Заманити адміна на сторінку\nз підробленою формою"];
+  c2 [label="POST без токена _csrf\nприймається (V5)", fillcolor="#fde9c8"];
+
+  goal -> or;
+  or -> a1; or -> a2; or -> a3;
+  a2 -> and2; and2 -> b1; and2 -> b2;
+  a3 -> and3; and3 -> c1; and3 -> c2;
+}
