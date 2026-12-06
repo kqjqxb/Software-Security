@@ -1,0 +1,37 @@
+# Ізольоване середовище аудиту NodeGoat.
+# web і mongo під'єднані лише до внутрішньої мережі backend (internal: true) –
+# без маршруту до зовнішньої мережі. Єдиний вхід – проксі gateway, опублікований
+# тільки на 127.0.0.1 хоста.
+name: nodegoat-audit
+
+services:
+  web:
+    build: ./app
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/nodegoat
+      COOKIE_SECRET: ${COOKIE_SECRET:-}
+    command: >
+      sh -c "until nc -z -w 2 mongo 27017; do sleep 1; done &&
+             node artifacts/db-reset.js && npm start"
+    networks: [backend]
+    depends_on: [mongo]
+
+  mongo:
+    image: mongo:4.4
+    user: mongodb
+    networks: [backend]
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./env/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:4000:80"
+    networks: [frontend, backend]
+    depends_on: [web]
+
+networks:
+  backend:
+    internal: true
+  frontend: {}

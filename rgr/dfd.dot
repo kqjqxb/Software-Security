@@ -1,0 +1,26 @@
+digraph DFD {
+  rankdir=LR; fontname="Times New Roman"; fontsize=12; nodesep=0.5; ranksep=0.9;
+  node [fontname="Times New Roman", fontsize=12];
+  edge [fontname="Times New Roman", fontsize=10];
+
+  attacker [label="Зловмисник\n(автентифікований\nкористувач)", shape=box, style="rounded,dashed", color="#b00"];
+  user [label="Користувач\n(браузер)", shape=box, style=rounded];
+
+  subgraph cluster_host {
+    label="Межа довіри: хост (127.0.0.1)"; style=dashed; color="#555"; fontsize=11;
+    gw [label="Проксі gateway\n(nginx)", shape=box];
+    subgraph cluster_app {
+      label="Межа довіри: мережа backend (internal)"; style=dashed; color="#357";
+      web [label="Застосунок NodeGoat\n(Express, process 1)", shape=box];
+      db [label="База даних\n(MongoDB)", shape=cylinder];
+    }
+  }
+
+  user -> gw [label="HTTP :4000"];
+  attacker -> gw [label="підроблені запити", color="#b00", fontcolor="#b00", style=dashed];
+  gw -> web [label="HTTP"];
+  web -> db [label="запити MongoDB"];
+  db -> web [label="документи"];
+  web -> gw [label="HTML"];
+  gw -> user [label="відповідь"];
+}
